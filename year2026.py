@@ -76,31 +76,32 @@ while True:
         new_position = -1 + new_position.imag * 1j
         new_grid = deepcopy(grid) # restore grid
 
-        if i == 10:
-            print(f"Part 1: i = {i} y = {new_position.imag} l = {l_spin} r = {r_spin} e = {energy}")
-
         state = (l_spin, r_spin, int(new_position.imag))
         if state in history:
+            def calculate_optimized(n, period_start_i, period_len, period_energy):
+                n_periods = (n - period_start_i) // period_len
+                reduced_i = period_start_i + ((n - period_start_i) % period_len)
+
+                total_energy = n_periods * period_energy
+
+                for it, en in history.values():
+                    if it == reduced_i:
+                        total_energy += en
+                        break
+
+                total_energy %= 94905947
+
+                return total_energy
+
+
             print(f"Period found: iteration {i} starts with same spin and position as {history[state][0]}")
 
             period_start_i = history[state][0]
             period_len = i - period_start_i
             period_energy = energy - history[state][1]
 
-            n = 1000000000000000
-            n_periods = (n - period_start_i) // period_len
-            reduced_i = period_start_i + ((n - period_start_i) % period_len)
-
-            total_energy = n_periods * period_energy
-
-            for it, en in history.values():
-                if it == reduced_i:
-                    total_energy += en
-                    break
-
-            total_energy %= 94905947
-
-            print(f"Part 2: Energy for iteration {n} (== it {reduced_i} + {n_periods} periods) = {total_energy}")
+            print(f"Part 1: Energy {calculate_optimized(10, period_start_i, period_len, period_energy)}")
+            print(f"Part 2: Energy {calculate_optimized(10**15, period_start_i, period_len, period_energy)}")
             exit()
 
         history[state] = (i, energy)
@@ -108,6 +109,5 @@ while True:
     position, direction = new_position, new_direction
 
 
-
-            
-
+# Part 1: i = 10 y = 0.0 l = 5 r = 11 e = 820
+# Part 2: Energy for iteration 1000000000000000 (== it 4 + 499999999999998 periods) = 77239594
